@@ -13,6 +13,9 @@ import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
 import { authService } from "./lib/auth";
+import Groups from "@/pages/Groups";
+import GroupChatPage from "@/pages/GroupChatPage";
+
 
 const queryClient = new QueryClient();
 
@@ -73,6 +76,15 @@ const App = () => {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/groups"
+              element={
+                <ProtectedRoute>
+                  <Groups />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/group-chat/:groupId" element={<GroupChatPage />} />
             <Route
               path="/account"
               element={

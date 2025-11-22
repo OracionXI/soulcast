@@ -7,6 +7,8 @@ import personalityRoutes from "./routes/personalityRoutes.js";
 import conversationRoutes from "./routes/conversationRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import modelRoutes from './routes/modelRoutes.js';
+import groupRoutes from './routes/groupRoutes.js';
+import groupChatRoutes from './routes/groupChatRoutes.js';
 
 dotenv.config();
 
@@ -28,7 +30,9 @@ app.use("/api/chat", chatRoutes);
 app.use("/api/characters", characterRoutes);
 app.use("/api/personalities", personalityRoutes);
 app.use("/api/conversations", conversationRoutes);
+app.use('/api/groups', groupRoutes);
 app.use('/api/models', modelRoutes);
+app.use('/api/group-chat', groupChatRoutes);
 
 app.get("/health", (req, res) => {
   res.json({ status: "OK", message: "Server is running" });

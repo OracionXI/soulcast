@@ -1,7 +1,7 @@
 // Sidebar.tsx
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Home, Plus, User, LogOut, LogIn, Menu, X } from "lucide-react";
+import { Home, Plus, User, LogOut, LogIn, Menu, X, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { authService } from "@/lib/auth";
 import { toast } from "sonner";
@@ -126,6 +126,21 @@ const Sidebar = () => {
               >
                 <Plus className="h-5 w-5" />
                 <span className="font-medium">Create Character</span>
+              </Link>
+
+              {/* 🆕 Groups Navigation Link */}
+              <Link
+                to="/groups"
+                onClick={closeSidebar}
+                className={cn(
+                  "flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200",
+                  isActive("/groups")
+                    ? "bg-primary text-primary-foreground shadow-md"
+                    : "hover:bg-accent text-foreground"
+                )}
+              >
+                <Users className="h-5 w-5" />
+                <span className="font-medium">Groups</span>
               </Link>
 
               <Link
