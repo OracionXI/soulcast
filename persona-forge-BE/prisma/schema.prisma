@@ -20,6 +20,8 @@ model User {
   characters    Character[]
   personalities Personality[]
   conversations Conversation[]
+  groups        Group[]
+  groupConversations GroupConversation[]
   
   @@map("users")
 }
@@ -42,6 +44,9 @@ model Character {
   creator         User?          @relation(fields: [creatorId], references: [id], onDelete: Cascade)
   
   conversations   Conversation[]
+  groupMembers    GroupMember[]
+  characterConversations CharacterConversation[]
+  groupMessages   GroupMessage[]
   
   @@index([creatorId])
   @@index([isPublic])
@@ -64,12 +69,11 @@ model Personality {
   @@map("personalities")
 }
 
-// 🆕 NEW MODEL TABLE
 model Model {
   id            String   @id @default(cuid())
   name          String   @unique
   displayName   String
-  provider      String   // e.g., "local", "openai", "anthropic"
+  provider      String
   description   String?  @db.Text
   isActive      Boolean  @default(true)
   order         Int      @default(0)
@@ -77,10 +81,103 @@ model Model {
   updatedAt     DateTime @updatedAt
   
   conversations Conversation[]
+  groupConversations GroupConversation[]
   
   @@index([isActive])
   @@index([order])
   @@map("models")
+}
+
+model Group {
+  id          String        @id @default(cuid())
+  name        String
+  description String        @db.Text
+  scenario    String?       @db.Text
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  
+  creatorId   String
+  creator     User          @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  
+  members     GroupMember[]
+  groupConversations GroupConversation[]
+  
+  @@index([creatorId])
+  @@map("groups")
+}
+
+model GroupMember {
+  id          String    @id @default(cuid())
+  createdAt   DateTime  @default(now())
+  
+  groupId     String
+  group       Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  
+  characterId String
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  
+  @@unique([groupId, characterId])
+  @@index([groupId])
+  @@index([characterId])
+  @@map("group_members")
+}
+
+model GroupConversation {
+  id            String    @id @default(cuid())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  backgroundUrl String?
+  
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  groupId       String
+  group         Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  
+  modelId       String?
+  model         Model?    @relation(fields: [modelId], references: [id], onDelete: SetNull)
+  
+  messages      GroupMessage[]
+  characterConversations CharacterConversation[]
+  
+  @@index([userId])
+  @@index([groupId])
+  @@index([modelId])
+  @@map("group_conversations")
+}
+
+model CharacterConversation {
+  id                    String            @id @default(cuid())
+  conversationHistory   Json
+  
+  groupConversationId   String
+  groupConversation     GroupConversation @relation(fields: [groupConversationId], references: [id], onDelete: Cascade)
+  
+  characterId           String
+  character             Character         @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  
+  @@unique([groupConversationId, characterId])
+  @@index([groupConversationId])
+  @@index([characterId])
+  @@map("character_conversations")
+}
+
+model GroupMessage {
+  id                    String                @id @default(cuid())
+  content               String                @db.Text
+  senderType            GroupMessageSender
+  timestamp             DateTime              @default(now())
+  
+  groupConversationId   String
+  groupConversation     GroupConversation     @relation(fields: [groupConversationId], references: [id], onDelete: Cascade)
+  
+  characterId           String?
+  character             Character?            @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  
+  @@index([groupConversationId])
+  @@index([characterId])
+  @@index([timestamp])
+  @@map("group_messages")
 }
 
 model Conversation {
@@ -98,7 +195,6 @@ model Conversation {
   personalityId String?
   personality   Personality? @relation(fields: [personalityId], references: [id], onDelete: SetNull)
   
-  // 🆕 ADD MODEL REFERENCE
   modelId       String?
   model         Model?    @relation(fields: [modelId], references: [id], onDelete: SetNull)
   
@@ -126,6 +222,12 @@ model Message {
 }
 
 enum MessageRole {
+  USER
+  CHARACTER
+  SYSTEM
+}
+
+enum GroupMessageSender {
   USER
   CHARACTER
   SYSTEM
