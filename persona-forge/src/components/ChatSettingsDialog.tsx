@@ -33,14 +33,14 @@ import {
     personalities: any[];
     selectedPersona: string;
     editedCharacter: any;
-    models: any[]; // 🆕 NEW
-    selectedModel: string; // 🆕 NEW
+    models: any[];
+    selectedModel: string;
     onPersonaChange: (value: string) => void;
     onCharacterChange: (character: any) => void;
     onSaveCharacter: () => void;
     onBackgroundChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
     onResetChat: () => void;
-    onModelChange: (value: string) => void; // 🆕 NEW
+    onModelChange: (value: string) => void;
   }
   
   const ChatSettingsDialog = ({
@@ -49,19 +49,19 @@ import {
     personalities,
     selectedPersona,
     editedCharacter,
-    models, // 🆕 NEW
-    selectedModel, // 🆕 NEW
+    models,
+    selectedModel,
     onPersonaChange,
     onCharacterChange,
     onSaveCharacter,
     onBackgroundChange,
     onResetChat,
-    onModelChange, // 🆕 NEW
+    onModelChange,
   }: ChatSettingsDialogProps) => {
     const [showPersonaConfirm, setShowPersonaConfirm] = useState(false);
     const [pendingPersonaId, setPendingPersonaId] = useState<string>("");
-    const [showModelConfirm, setShowModelConfirm] = useState(false); // 🆕 NEW
-    const [pendingModelId, setPendingModelId] = useState<string>(""); // 🆕 NEW
+    const [showModelConfirm, setShowModelConfirm] = useState(false);
+    const [pendingModelId, setPendingModelId] = useState<string>("");
 
     const handlePersonaSelectChange = (value: string) => {
       if (value !== selectedPersona) {
@@ -70,11 +70,15 @@ import {
       }
     };
 
+    // 🔧 FIX: Change persona FIRST, then reset
     const handleConfirmPersonaChange = async () => {
-      await onResetChat();
       onPersonaChange(pendingPersonaId);
       setShowPersonaConfirm(false);
       setPendingPersonaId("");
+      
+      // Small delay to ensure state updates
+      await new Promise(resolve => setTimeout(resolve, 100));
+      await onResetChat();
     };
 
     const handleCancelPersonaChange = () => {
@@ -82,7 +86,6 @@ import {
       setPendingPersonaId("");
     };
 
-    // 🆕 NEW: Model change handlers
     const handleModelSelectChange = (value: string) => {
       if (value !== selectedModel) {
         setPendingModelId(value);
@@ -90,11 +93,15 @@ import {
       }
     };
 
+    // 🔧 FIX: Change model FIRST, then reset
     const handleConfirmModelChange = async () => {
-      await onResetChat();
-      onModelChange(pendingModelId);
+      await onModelChange(pendingModelId);
       setShowModelConfirm(false);
       setPendingModelId("");
+      
+      // Small delay to ensure state updates
+      await new Promise(resolve => setTimeout(resolve, 100));
+      await onResetChat();
     };
 
     const handleCancelModelChange = () => {
@@ -111,7 +118,7 @@ import {
             </DialogHeader>
             
             <div className="space-y-6 py-4">
-              {/* 🆕 NEW: Model Selection */}
+              {/* Model Selection */}
               <div>
                 <h3 className="font-semibold mb-4">Select AI Model</h3>
                 <Select value={selectedModel} onValueChange={handleModelSelectChange}>
@@ -249,7 +256,7 @@ import {
           </AlertDialogContent>
         </AlertDialog>
 
-        {/* 🆕 NEW: Model Change Confirmation Dialog */}
+        {/* Model Change Confirmation Dialog */}
         <AlertDialog open={showModelConfirm} onOpenChange={setShowModelConfirm}>
           <AlertDialogContent>
             <AlertDialogHeader>
