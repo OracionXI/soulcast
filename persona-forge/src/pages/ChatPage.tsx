@@ -532,6 +532,10 @@ const ChatPage = () => {
   const handleResetChat = async () => {
     try {
       await conversationApi.reset(conversationId);
+      const latestCharacter = await characterApi.getById(characterId!);
+      setCharacter(latestCharacter);
+      setEditedCharacter(latestCharacter);
+      console.log('✅ Loaded latest character data:', latestCharacter.name);
 
       const messagesData = await conversationApi.getMessages(conversationId);
 
@@ -543,11 +547,12 @@ const ChatPage = () => {
       }));
 
       setMessages(uiMessages);
+      console.log('✅ Loaded messages:', uiMessages.length);
 
       const history: ChatMessage[] = [
         {
           role: "system",
-          content: buildSystemPrompt(character, userName, userPersona),
+          content: buildSystemPrompt(latestCharacter, userName, userPersona),
         },
       ];
 
@@ -559,9 +564,10 @@ const ChatPage = () => {
       });
 
       setConversationHistory(history);
-      toast.success("Chat reset!");
+      toast.success("Chat reset with updated character details!");
+      console.log('✅ Chat reset complete - welcome message updated');
     } catch (error) {
-      console.error("Error resetting chat:", error);
+      console.error('Error resetting chat:', error);
       toast.error("Failed to reset chat");
     }
   };

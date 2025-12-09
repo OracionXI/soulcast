@@ -347,21 +347,20 @@ export const resetConversation = async (req, res) => {
     if (!hasAccess) {
       return res.status(403).json({ error });
     }
-    
-    const messages = await prisma.message.findMany({
+
+    await prisma.message.deleteMany({
       where: { conversationId },
-      orderBy: { timestamp: 'asc' },
+    });
+
+    await prisma.message.create({
+      data: {
+        conversationId: conversation.id,
+        content: conversation.character.welcomeText,
+        sender: 'CHARACTER',
+      },
     });
     
-    if (messages.length > 1) {
-      await prisma.message.deleteMany({
-        where: {
-          conversationId,
-          id: { not: messages[0].id },
-        },
-      });
-    }
-    
+    console.log('✅ Conversation reset with updated welcome message');
     res.json({ message: 'Conversation reset successfully' });
   } catch (error) {
     console.error('Reset Conversation Error:', error);
